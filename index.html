@@ -117,7 +117,8 @@ function addTab(){let cm=+val('tab_cm'),l=+val('tab_l');if(isNaN(cm)||isNaN(l)){
 function pickCombo(inp,val){let i=document.getElementById(inp);if(i){i.value=val;try{i.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}let l=document.getElementById(inp+'_list');if(l)l.hidden=true;}
 function toggleCombo(listId){document.querySelectorAll('.clist').forEach(c=>{if(c.id!==listId)c.hidden=true;});let l=document.getElementById(listId);if(l)l.hidden=!l.hidden;}
 function filterCombo(inp,listId){let i=document.getElementById(inp),l=document.getElementById(listId);if(!i||!l)return;l.hidden=false;let q=i.value.toLowerCase();[...l.children].forEach(c=>{c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';});}
-document.getElementById(sel),i=document.getElementById(inp);if(s2&&i&&s2.value)i.value=s2.value;}
+function pickEscale(inp,sel){let s2=document.getElementById(sel),i=document.getElementById(inp);if(s2&&i&&s2.value)i.value=s2.value;}
+function pickVoy(){let sel=document.getElementById('v_v_sel'),inp=document.getElementById('v_v');if(sel&&inp&&sel.value)inp.value=sel.value;}
 function calcConsoVoy(){let d=document.getElementById('v_gd'),a=document.getElementById('v_ga'),c=document.getElementById('v_c');if(!d||!a||!c)return;if(d.value!==''&&a.value!=='')c.value=(+d.value)-(+a.value);}
 function editVoy(idx){let x=D.voy[idx];if(!x)return;editVoyIdx=idx;render();setVal('v_v',x.v);setVal('v_dd',x.dd);setVal('v_hd',x.hd);setVal('v_da',x.da);setVal('v_ha',x.ha);setVal('v_gd',x.robDep);setVal('v_ga',x.robArr);setVal('v_c',x.conso);let el=document.getElementById('voy');if(el&&el.scrollIntoView)el.scrollIntoView();}
 function addVoy(){let o={v:val('v_v'),dd:val('v_dd'),hd:val('v_hd'),da:val('v_da'),ha:val('v_ha'),conso:+val('v_c')||'',robDep:+val('v_gd')||'',robArr:+val('v_ga')||''};if(editVoyIdx>=0){D.voy[editVoyIdx]=o;resetEditState();}else D.voy.push(o);save();}
