@@ -65,13 +65,7 @@ D.gas.forEach(g=>{g.s=num(g.s);g.a=num(g.a);g.m=num(g.m);g.t=num(g.t)});
 D.voy.forEach(v=>{if(!v.dd)v.dd='2026-06-11';if(!v.da)v.da=v.dd;if(!v.hd)v.hd='06:00';if(!v.ha)v.ha='06:00'});
 D.eau.forEach(x=>{x.q=num(x.q)});D.mach.forEach(x=>{x.horo=num(x.horo);x.dern=num(x.dern);x.inter=num(x.inter);x.n=String(x.n||'').replace(/^MA\s*([123])$/,'AE$1');if(!Array.isArray(x.taches))x.taches=[{n:x.note||'Vidange',dern:x.dern,inter:x.inter}];x.taches.forEach(t=>{t.dern=num(t.dern);t.inter=num(t.inter)});});
 let editTravIdx=-1,editVoyIdx=-1,editGasIdx=-1,editEauIdx=-1,editBalIdx=-1,editGasEscale='',editEauEscale='',editBalEscale='',editMachIdx=-1,editEscaleIdx=-1,selMach=-1;
-
-// FIX n°D : fonction utilitaire pour réinitialiser TOUS les états d'édition
-function resetEditState(){
-  editTravIdx=-1;editVoyIdx=-1;editGasIdx=-1;editEauIdx=-1;editBalIdx=-1;
-  editGasEscale='';editEauEscale='';editBalEscale='';editMachIdx=-1;editEscaleIdx=-1;
-}
-
+function resetEditState(){editTravIdx=-1;editVoyIdx=-1;editGasIdx=-1;editEauIdx=-1;editBalIdx=-1;editGasEscale='';editEauEscale='';editBalEscale='';editMachIdx=-1;editEscaleIdx=-1;}
 function setVal(id,v){let e=document.getElementById(id);if(e)e.value=(v==null?'':v);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem('baltic_backup',JSON.stringify(D));}catch(e){}try{render();}catch(e){}if(window.__queueSync)window.__queueSync();}
 function rob(g){if(!g)return 0;return (+g.s||0)+(+g.a||0)+(+g.m||0)+(+g.t||0);}
@@ -82,26 +76,57 @@ function cmToLitres(cm){let t=[...D.tank6].sort((a,b)=>a.cm-b.cm);if(t.length<2|
 function cmToM3(t,cm){let tb=[...t].sort((a,b)=>a.cm-b.cm);if(tb.length<2||cm===''||isNaN(cm))return null;cm=+cm;for(let p of tb)if(p.cm===cm)return p.m3;if(cm<tb[0].cm){let a=tb[0],b=tb[1];return a.m3+(cm-a.cm)*(b.m3-a.m3)/(b.cm-a.cm);}if(cm>tb[tb.length-1].cm){let a=tb[tb.length-2],b=tb[tb.length-1];return a.m3+(cm-a.cm)*(b.m3-a.m3)/(b.cm-a.cm);}for(let i=0;i<tb.length-1;i++){let a=tb[i],b=tb[i+1];if(cm>a.cm&&cm<b.cm)return a.m3+(cm-a.cm)*(b.m3-a.m3)/(b.cm-a.cm);}return null;}
 function calcEau(){let a=cmToM3(D.fwAft,document.getElementById('e_aft').value);let b=cmToM3(D.fwStern,document.getElementById('e_stern').value);let ea=document.getElementById('convAft'),es=document.getElementById('convStern');if(ea)ea.textContent=a===null?'':Math.round(a*1000).toLocaleString()+' L';if(es)es.textContent=b===null?'':Math.round(b*1000).toLocaleString()+' L';}
 function showConv(){let cm=document.getElementById('g_tcm').value;let el=document.getElementById('convTank6');let L=cmToLitres(cm);el.textContent=L===null?'':L.toLocaleString()+' L';}
-function travRows(g){
-  let out=[],seen={};
-  for(let x of g.rows){
-    let k=(x.d||'')+'|'+String(x.mach||'').trim().toUpperCase();
-    if(!seen[k]){seen[k]={d:x.d,mach:x.mach,items:[]};out.push(seen[k]);}
-    seen[k].items.push(x);
-  }
-  let heure=x=>{let m=String((x.h||'')+' '+(x.t||'')).match(/(\d{1,2})[H:](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;};
-  let lastD=null;
-  return out.map(gr=>{
-    gr.items.sort((a,b)=>heure(a)-heure(b));
-    let dcell=gr.d!==lastD?fmt(gr.d):'';
-    lastD=gr.d;
-    return `<tr><td>${dcell}</td><td>${escA(gr.mach||'')}</td><td>${
-      gr.items.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${
-        x.h ? escA(String(x.h).replace(':','H'))+' - ' : ''
-      }${escA(String(x.t||'')).replace(/\n/g,'<br>')}</span><span style="flex:none"><button class="ib" title="Modifier" onclick="editTrav(${x._i})">✏️</button> <button class="delbtn" title="Supprimer" onclick="del('trav',${x._i})">${TRASH}</button></span></div>`).join('')
-    }</td><td></td></tr>`;
-  }).join('');
-}
+function travRows(g){let out=[],seen={};for(let x of g.rows){let k=(x.d||'')+'|'+String(x.mach||'').trim().toUpperCase();if(!seen[k]){seen[k]={d:x.d,mach:x.mach,items:[]};out.push(seen[k]);}seen[k].items.push(x);}let heure=x=>{let m=String((x.h||'')+' '+(x.t||'')).match(/(\d{1,2})[H:](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;};let lastD=null;return out.map(gr=>{gr.items.sort((a,b)=>heure(a)-heure(b));let dcell=gr.d!==lastD?fmt(gr.d):'';lastD=gr.d;return `<tr><td>${dcell}</td><td>${escA(gr.mach||'')}</td><td>${gr.items.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${x.h?escA(String(x.h).replace(':','H'))+' - ':''}${escA(String(x.t||'')).replace(/\n/g,'<br>')}</span><span style="flex:none"><button class="ib" title="Modifier" onclick="editTrav(${x._i})">✏️</button> <button class="delbtn" title="Supprimer" onclick="del('trav',${x._i})">${TRASH}</button></span></div>`).join('')}</td><td></td></tr>`;}).join('');}
 function render(){
 let dg=last(D.gas,'d'),de=last(D.eau,'d'),dv=last(D.voy,'dd'),db=last(D.bal,'d'),dt=last(D.trav,'d');
-let robDepE=[...D.gas].filter(x=>x.escale&&x.escale.trim().toUpperCase()==='ROB DEPART').sort((a
+let robDepE=[.../* ... suite du code ... */inp.value=sel.value;}
+function calcConsoVoy(){let d=document.getElementById('v_gd'),a=document.getElementById('v_ga'),c=document.getElementById('v_c');if(!d||!a||!c)return;if(d.value!==''&&a.value!=='')c.value=(+d.value)-(+a.value);}
+function editVoy(idx){let x=D.voy[idx];if(!x)return;editVoyIdx=idx;render();setVal('v_v',x.v);setVal('v_dd',x.dd);setVal('v_hd',x.hd);setVal('v_da',x.da);setVal('v_ha',x.ha);setVal('v_gd',x.robDep);setVal('v_ga',x.robArr);setVal('v_c',x.conso);let el=document.getElementById('voy');if(el&&el.scrollIntoView)el.scrollIntoView();}
+function addVoy(){let o={v:val('v_v'),dd:val('v_dd'),hd:val('v_hd'),da:val('v_da'),ha:val('v_ha'),conso:+val('v_c')||'',robDep:+val('v_gd')||'',robArr:+val('v_ga')||''};if(editVoyIdx>=0){D.voy[editVoyIdx]=o;resetEditState();}else D.voy.push(o);save();}
+function editGas(idx){let x=D.gas[idx];if(!x)return;editGasIdx=idx;editGasEscale=x.escale||'';render();setVal('g_d',x.d);setVal('g_type',x.escale==='ROB DEPART'?'dep':x.escale==='ROB ARRIVEE'?'arr':'normal');updGasEscaleAff();setVal('g_s',x.s);setVal('g_a',x.a);setVal('g_m',x.m);setVal('g_tcm',x.tcm);setVal('g_o15',x.o15||'');setVal('g_o68',x.o68||'');showConv();let el=document.getElementById('gas');if(el&&el.scrollIntoView)el.scrollIntoView();}
+function gasEscaleToSave(){let t=val('g_type');if(t==='dep')return 'ROB DEPART';if(t==='arr')return 'ROB ARRIVEE';return editGasIdx>=0?editGasEscale:(D.escale||'');}
+function updGasEscaleAff(){let e=document.getElementById('g_escale_aff');if(e)e.value=gasEscaleToSave()||'En route';}
+function addGas(){let cm=val('g_tcm');let L=cmToLitres(cm);if(L===null){if(editGasIdx>=0){L=D.gas[editGasIdx].t;cm=D.gas[editGasIdx].tcm||'';}else{alert('Tank 6 : mets les cm.');return;}}let o={d:val('g_d'),escale:gasEscaleToSave(),s:+val('g_s')||0,a:+val('g_a')||0,m:+val('g_m')||0,t:L,tcm:cm,o15:+val('g_o15')||0,o68:+val('g_o68')||0};if(editGasIdx>=0){D.gas[editGasIdx]=o;resetEditState();}else D.gas.push(o);D.gas.sort((a,b)=>a.d.localeCompare(b.d));save();}
+function restoreEau(){D.eau=JSON.parse(JSON.stringify(def.eau));D.eau.sort((a,b)=>a.d.localeCompare(b.d));save();}
+function editEau(idx){let x=D.eau[idx];if(!x)return;editEauIdx=idx;editEauEscale=x.escale||'';render();setVal('e_d',x.d);setVal('e_escale_aff',x.escale||'En route');setVal('e_aft',x.aft);setVal('e_stern',x.stern);calcEau();let el=document.getElementById('eau');if(el&&el.scrollIntoView)el.scrollIntoView();}
+function addEau(){let a=cmToM3(D.fwAft,val('e_aft')),b=cmToM3(D.fwStern,val('e_stern'));let q=(a!==null||b!==null)?Math.round(((a||0)+(b||0))*10)/10:(editEauIdx>=0?D.eau[editEauIdx].q:0);let o={d:val('e_d'),escale:editEauIdx>=0?editEauEscale:(D.escale||''),q:q,aft:val('e_aft'),stern:val('e_stern')};if(editEauIdx>=0){D.eau[editEauIdx]=o;resetEditState();}else D.eau.push(o);D.eau.sort((a,b)=>a.d.localeCompare(b.d));save();}
+function editBal(idx){let x=D.bal[idx];if(!x)return;editBalIdx=idx;editBalEscale=x.escale||'';render();setVal('b_d',x.d);setVal('b_escale_aff',x.escale||'En route');setVal('b_b',x.b);setVal('b_a',x.a);let el=document.getElementById('eau');if(el&&el.scrollIntoView)el.scrollIntoView();}
+function addBal(){let o={d:val('b_d'),escale:editBalIdx>=0?editBalEscale:(D.escale||''),b:val('b_b'),a:val('b_a')};if(editBalIdx>=0){D.bal[editBalIdx]=o;resetEditState();}else D.bal.push(o);D.bal.sort((a,b)=>a.d.localeCompare(b.d));save();}
+function editTrav(idx){let x=D.trav[idx];if(!x)return;editTravIdx=idx;render();let d=document.getElementById('t_d'),l=document.getElementById('t_escale'),m=document.getElementById('t_m'),t=document.getElementById('t_t');if(d)d.value=x.d||'';if(l)l.value=x.escale||'';if(m)m.value=x.mach||'MP';if(t)t.value=x.t||'';let el=document.getElementById('trav');if(el&&el.scrollIntoView)el.scrollIntoView();}
+function insertHeureTrav(v){let t=document.getElementById('t_t');if(!t||!v)return;let h=v.replace(':','H')+' - ';let txt=t.value;if(txt&&!txt.endsWith('\n'))txt+=/à\s*$/.test(txt)?' ':'\n';t.value=txt+h;let p=document.getElementById('t_hpick');if(p)p.value='';t.focus();}
+function addTrav(){let _d=new Date(),_iso=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');let esc=val('t_escale').trim();let o={d:val('t_d')||(editTravIdx>=0?D.trav[editTravIdx].d:_iso),escale:esc||(editTravIdx>=0?D.trav[editTravIdx].escale:(D.escale||'')),mach:val('t_m'),h:editTravIdx>=0?(D.trav[editTravIdx].h||''):'',t:val('t_t')};if(editTravIdx>=0){D.trav[editTravIdx]=o;resetEditState();}else D.trav.push(o);save();}
+function toggleMach(i){selMach=selMach===i?-1:i;render();}
+function addTache(i){let n=val('t_n');if(!n){alert('Nom de la tâche ?');return;}D.mach[i].taches.push({n:n,dern:+val('t_dern')||0,inter:+val('t_inter')||0});save();}
+function delTache(i,j){D.mach[i].taches.splice(j,1);save();}
+function faitTache(i,j){let m=D.mach[i],t=m.taches[j];if(!confirm('Marquer "'+t.n+'" comme faite à '+m.horo+' h ?'))return;t.dern=m.horo;m.histo=m.histo||[];let d=new Date(),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');m.histo.push({n:t.n,horo:m.horo,d:iso});save();}
+function delHisto(i,k){D.mach[i].histo.splice(k,1);save();}
+function editMach(idx){let x=D.mach[idx];if(!x)return;editMachIdx=idx;render();setVal('m_n',x.n);setVal('m_horo',x.horo);let f=document.getElementById('m_n');if(f){f.scrollIntoView({block:'center'});f.focus();if(f.select)f.select();}}
+function addMach(){let o={n:val('m_n'),horo:+val('m_horo')||0};if(!o.n){alert('Nom de l\'équipement ?');return;}if(editMachIdx>=0){D.mach[editMachIdx]=Object.assign({},D.mach[editMachIdx],o);resetEditState();}else{o.taches=[];D.mach.push(o);}save();}
+function syncEscaleEnCours(){let cur=[...D.escales].filter(e=>!e.fin).sort((a,b)=>(a.debut||'').localeCompare(b.debut||''));D.escale=cur.length?cur[cur.length-1].escale:'';}
+function addEscale(){if(editEscaleIdx<0&&D.escales.some(e=>!e.fin)){alert('Une escale est encore en cours.');return;}let escale=val('es_escale').trim(),debut=val('es_deb');if(!escale){alert('Nom de la ville ?');return;}if(!debut){alert('Date de début ?');return;}if(editEscaleIdx>=0){D.escales[editEscaleIdx].escale=escale;D.escales[editEscaleIdx].debut=debut;resetEditState();}else D.escales.push({escale:escale,debut:debut,fin:''});syncEscaleEnCours();save();}
+function finirEscale(i){let x=D.escales[i];if(!x||x.fin)return;let d=new Date(),auj=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(auj<x.debut){alert('La date de fin est avant le début.');return;}x.fin=auj;syncEscaleEnCours();save();}
+function editEscale(idx){let x=D.escales[idx];if(!x)return;editEscaleIdx=idx;render();setVal('es_escale',x.escale);setVal('es_deb',x.debut);let el=document.getElementById('trav');if(el&&el.scrollIntoView)el.scrollIntoView();}
+function delEscale(i){if(i<0||i>=D.escales.length)return;D.escales.splice(i,1);syncEscaleEnCours();save();}
+function pickDate(id){let el=document.getElementById(id);if(!el)return;try{if(el.showPicker)el.showPicker();else el.focus();}catch(e){el.focus();}}
+function val(id){return document.getElementById(id).value}
+let SETTINGS=JSON.parse(localStorage.getItem('baltic_settings')||'null')||{ship:'M/V BALTIC TRADER',theme:'clair'};
+function applySettings(){document.title='JOURNAL MACHINE — '+SETTINGS.ship;document.getElementById('shipTitle').textContent=SETTINGS.ship;let tb=document.getElementById('themeBtn');if(tb)tb.textContent=SETTINGS.theme==='sombre'?'☀️':'🌙';document.body.classList.toggle('dark',SETTINGS.theme==='sombre');}
+function saveSettings(){localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));applySettings();if(window.__queueSync)window.__queueSync();}
+function toggleTheme(){SETTINGS.theme=SETTINGS.theme==='sombre'?'clair':'sombre';saveSettings();}
+function renameShip(){let n=prompt('Nom du navire :',SETTINGS.ship);if(n&&n.trim()){SETTINGS.ship=n.trim();saveSettings();}}
+function tick(){let d=new Date();let jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});let heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});let el=document.getElementById('clock');if(el)el.innerHTML=jour.charAt(0).toUpperCase()+jour.slice(1)+'<small>'+heure+'</small>';}
+setInterval(tick,1000);tick();applySettings();
+function goTab(t){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));let b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.classList.add('on');document.querySelectorAll('main section').forEach(s2=>s2.classList.add('hidden'));let el=document.getElementById(t);if(el)el.classList.remove('hidden');}
+document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
+try{render();}catch(e){D=JSON.parse(JSON.stringify(def));try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e2){}try{render();}catch(e3){document.getElementById('dash').innerHTML='<div class="card"><h2>Donnees reparees</h2><p>Les anciennes donnees etaient abimees, l appli est repartie sur les donnees par defaut. Reessaie d ajouter.</p></div>';}}
+</script>
+<script>
+window.__syncPending=localStorage.getItem('baltic_pending')==='1';
+window.__syncTs=+localStorage.getItem('baltic_updatedAt')||0;
+window.__queueSync=function(){window.__syncPending=true;window.__syncTs=Date.now();try{localStorage.setItem('baltic_pending','1');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}if(window.__pushSync)window.__pushSync();else if(window.__pill)window.__pill();};
+window.__pill=function(txt,col){var p=document.getElementById('syncPill');if(!p)return;if(!navigator.onLine){p.textContent='● Hors ligne';p.style.background='#6b7280';return;}if(txt){p.textContent=txt;p.style.background=col||'#f59e0b';return;}if(window.__syncPending){p.textContent='● Connexion…';p.style.background='#f59e0b';}else{p.textContent='● Synchronisé ✓';p.style.background='#059669';}};
+window.addEventListener('offline',function(){window.__pill();});
+window.addEventListener('online',function(){window.__pill();if(window.__pushSync)window.__pushSync(true);});
+document.getElementById('syncPill').onclick=function(){if(window.__pushSync)window.__pushSync(true);};
+window.__pill();
+</script>
