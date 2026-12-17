@@ -37,7 +37,7 @@ body.dark .vert{background:#123f24;color:#bfffcf}body.dark .orange{background:#4
 body.dark .bar{background:#333}body.dark h1,body.dark h2,body.dark label,body.dark p{color:#fff}body.dark .card h2{background:#111}
 .combo{position:relative;display:flex}.combo input{flex:1;border-radius:10px 0 0 10px}.cbtn{width:44px;border:1px solid #333;background:#222;color:#fff;font-size:18px;border-radius:0 10px 10px 0;cursor:pointer}.clist{position:absolute;top:100%;left:0;right:0;max-height:220px;overflow:auto;background:#111;border:1px solid #444;border-radius:0 0 10px 10px;z-index:50}.clist div{padding:11px 10px;border-bottom:1px solid #333;cursor:pointer}.clist div:active{background:#2a6}.ib{font-size:18px;padding:5px 10px;border-radius:10px;cursor:pointer;border:none;background:transparent}.delbtn{background:transparent;border:none;padding:4px 8px;cursor:pointer}.delbtn svg{display:block;width:16px;height:16px}td{white-space:pre-line}
 </style></head><body>
-<header><div class="head"><div style="display:flex;gap:12px;align-items:center"><svg width="52" height="52" style="flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0b2e4f"/><rect x="24" y="24" width="15" height="13" fill="#e67e22"/><rect x="41" y="24" width="15" height="13" fill="#ffcc00"/><rect x="58" y="24" width="15" height="13" fill="#e74c3c"/><rect x="32" y="39" width="15" height="13" fill="#ffffff"/><rect x="49" y="39" width="15" height="13" fill="#4db8ff"/><path d="M12 56 L88 56 L78 74 L24 74 Z" fill="#ffffff"/><path d="M8 84 Q20 76 32 84 T56 84 T80 84 T96 84" fill="none" stroke="#4db8ff" stroke-width="5" stroke-linecap="round"/></svg><div><h1>JOURNAL MACHINE</h1><h1><span id="shipTitle">M/V BALTIC TRADER</span> <button class="ib" style="font-size:14px;padding:2px 4px" title="Nom du navire" onclick="renameShip()">✏️</button></h1></div></div><div style="text-align:right"><div id="clock"></div><span id="syncPill" title="Synchronisation" style="display:inline-block;background:#f59e0b;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;vertical-align:middle;margin-right:6px;cursor:pointer">● Connexion…</span><button class="ib" id="themeBtn" style="font-size:14px;padding:2px 4px;margin-top:4px" title="Thème" onclick="toggleTheme()">🌙</button></div></div></header>
+<header><div class="head"><div style="display:flex;gap:12px;align-items:center"><svg width="52" height="52" style="flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0b2e4f"/><rect x="24" y="24" width="15" height="13" fill="#e67e22"/><rect x="41" y="24" width="15" height="13" fill="#ffcc00"/><rect x="58" y="24" width="15" height="13" fill="#e74c3c"/><rect x="32" y="39" width="15" height="13" fill="#ffffff"/><rect x="49" y="39" width="15" height="13" fill="#4db8ff"/><path d="M12 56 L88 56 L78 74 L24 74 Z" fill="#ffffff"/><path d="M8 84 Q20 76 32 84 T56 84 T80 84 T96 84" fill="none" stroke="#4db8ff" stroke-width="5" stroke-linecap="round"/></svg><div><h1>JOURNAL MACHINE</h1><h1><span id="shipTitle">M/V BALTIC TRADER</span> <button class="ib" style="font-size:14px;padding:2px 4px" title="Nom du navire" onclick="renameShip()">✏️</button></h1></div></div><div style="text-align:right"><div id="clock"></div><span id="syncPill" title="Mode hors ligne" style="display:inline-block;background:#059669;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;vertical-align:middle;margin-right:6px">● Hors ligne</span><button class="ib" id="themeBtn" style="font-size:14px;padding:2px 4px;margin-top:4px" title="Thème" onclick="toggleTheme()">🌙</button></div></div></header>
 <nav><button data-t="dash" class="on">Tableau de bord</button><button data-t="voy">Voyage</button><button data-t="trav">Escale+travaux</button><button data-t="mach">PMS</button><button data-t="gas">Gasoil+Oil</button><button data-t="eau">Eau + Ballast</button><button data-t="listes">Escales / Voyages</button></nav>
 <main><section id="dash"></section><section id="mach" class="hidden"></section><section id="voy" class="hidden"></section><section id="trav" class="hidden"></section><section id="gas" class="hidden"></section><section id="eau" class="hidden"></section><section id="listes" class="hidden"></section></main>
 <script>
@@ -59,7 +59,7 @@ let D=null;try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){D=null}i
 function num(x){let n=+x;return isNaN(n)?0:n}
 for(let k of ['gas','eau','bal','trav'])(D[k]||[]).forEach(x=>{if(x.lieu!==undefined&&x.escale===undefined)x.escale=x.lieu;delete x.lieu;});(D.escales||[]).forEach(x=>{if(x.lieu!==undefined&&x.escale===undefined)x.escale=x.lieu;delete x.lieu;});
 syncEscaleEnCours();
-if(!D.aeTasks1){let lst=[['CHANGE FUEL FILTERS',350,0],['CHANGE OIL FILTERS',350,0],['CHANGE OIL+TAKE SAMPLE',1000,0],['VALVE LASH CHECK ADJUST',2000,117],['TURBO INSPECT',2000,0]];for(let m of D.mach){if(/^AE ?[123]$/.test(m.n)||/^MA ?[123]$/.test(m.n)){m.taches=m.taches||[];for(let [n,inter,back] of lst)if(!m.taches.some(t=>t.n===n))m.taches.push({n,dern:(m.horo||0)-back,inter});}}D.aeTasks1=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+  if(!D.aeTasks1){let lst=[['CHANGE FUEL FILTERS',350,0],['CHANGE OIL FILTERS',350,0],['CHANGE OIL+TAKE SAMPLE',1000,0],['VALVE LASH CHECK ADJUST',2000,117],['TURBO INSPECT',2000,0]];for(let m of D.mach){if(/^AE ?[123]$/.test(m.n)||/^MA ?[123]$/.test(m.n)){m.taches=m.taches||[];for(let [n,inter,back] of lst)if(!m.taches.some(t=>t.n===n))m.taches.push({n,dern:(m.horo||0)-back,inter});}}D.aeTasks1=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 if(!D.mp3606){let mp=D.mach.find(m=>m.n==='MP'||m.n==='MP CAT 3606');if(mp){mp.n='MP CAT 3606';mp.taches=mp.taches||[];for(let [n,inter,dern] of [["TEST COOLING SYSTEM", 250, 79765], ["CLEAN GLACIER FILTERS", 250, 79765], ["CHANGE FUEL FILTERS", 1000, 79493], ["CHANGE OIL FILTERS", 1000, 79493], ["TAKE OIL SAMPLE", 1000, 79493], ["CLEAN CRANCKASE BREATHER SCREENS", 1000, 79493], ["TEST SHUTDOWN AND ALARMS", 1000, 79493], ["LUBRICATE MANUAL BARRING TOOLS AND FLYWHEEL", 1000, 79493], ["CHECK ALL ANODES", 1000, 79765], ["LUBRICATE ELECTRIC PRELUBE", 1000, 79765], ["VALVE LASH AND BRIDGES? CHECK AND ADJUST", 2000, 79400], ["INJECTOR TIMING? CHECK AND ADJUST", 2000, 79400], ["FUEL CONTROL LINKAGE? CHECK AND ADJUST", 2000, 79400], ["INJECTOR SYNCHRONISATION-", 2000, 79400], ["GOVERNOR OIL CHANGE", 2000, 79400], ["TURBOCHARGER-INSPECT-CLEAN", 4300, 79400], ["COOLING SYSTEM?CLEAN AND FLUSH", 4300, 79765], ["AFTERCOOLER CORE-CLEAN AND FLUSH", 4300, 79765], ["JACKET WATER AND OIL COOLER THERMOSTATS REPLACE", 4300, 79765], ["SEA WATER PUMP-INSPECT-REPLACE SEAL", 4300, 79765], ["JACKET WATER PUMP-INSPECT-REPLACE SEAL", 4300, 79765], ["A/C O/C WATER PUMP -INSPECT-REPLACE SEAL", 4300, 79765], ["FUEL TRANSFERT PUMP-INSPECT-REPLACE SEAL", 4300, 79765], ["PRELUBE PUMP? INSPECT REPLACE BRUSHES", 4300, 79765], ["ENGINE PROTECTION-CHECK ALARM-SHUTDOWN SETTINGS", 4300, 79765], ["TORSIONAL COUPLING INSPECT", 4300, 79765], ["DAMPER AND CRANKSHAFT SEALS-INSPECT FOR LEAKS", 4300, 79765], ["EXHAUST SHEILD-INSPECT-REPLACE", 4300, 79765], ["ALIGNEMENT AND REAR GEARTRAIN? INSPECT-CHECK", 4300, 79765], ["CAMSHAFT/ROLLER FOLLOWERS-INSPECT", 4300, 79765], ["SEA WATTER PUMP REBUILD", 20000, 79765], ["JACKET WATER PUMP REBUILD", 20000, 79765], ["A/C O/A WATER PUMP REBUILD", 20000, 79765], ["OIL PUMP REBUILD", 20000, 79765], ["CYLINDER HEAD COMBUSTION SEALS-REPLACE", 20000, 79765], ["O RING SEALS AND PLUGS-REPLACE", 20000, 79765], ["OIL COOLER CORE-CLEAN-INSPECT AND REPLACE SEALS", 20000, 79765], ["EXHAUST MANIFOLD GASKETS-THERMOCOUPLES- REPLACE", 20000, 79765], ["INTAKE AIR LINE SEALS REPLACE", 20000, 79765], ["VALVE LUBRICATOR PUMP -REPLACE", 20000, 79765], ["CONNECTING ROD BEARINGS-INSPECT-REPLACE", 20000, 79765], ["THRUST BEARINGS(EXPECT CRANCK)-INSPECT-REPLACE", 20000, 79765], ["WATER PUMP IDLER PUMP BEARINGS REPLACE", 20000, 79765], ["CAMSHAFT IDLER GEAR BEARING-REPLACE", 20000, 79765], ["STARTER MOTOR OVERHAUL", 20000, 79765]])if(!mp.taches.some(t=>t.n===n))mp.taches.push({n,dern,inter});}D.mp3606=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 D.gas.forEach(g=>{g.s=num(g.s);g.a=num(g.a);g.m=num(g.m);g.t=num(g.t)});
 D.voy.forEach(v=>{if(!v.dd)v.dd='2026-06-11';if(!v.da)v.da=v.dd;if(!v.hd)v.hd='06:00';if(!v.ha)v.ha='06:00'});
@@ -67,7 +67,7 @@ D.eau.forEach(x=>{x.q=num(x.q)});D.mach.forEach(x=>{x.horo=num(x.horo);x.dern=nu
 let editTravIdx=-1,editVoyIdx=-1,editGasIdx=-1,editEauIdx=-1,editBalIdx=-1,editGasEscale='',editEauEscale='',editBalEscale='',editMachIdx=-1,editEscaleIdx=-1,selMach=-1;
 function resetEditState(){editTravIdx=-1;editVoyIdx=-1;editGasIdx=-1;editEauIdx=-1;editBalIdx=-1;editGasEscale='';editEauEscale='';editBalEscale='';editMachIdx=-1;editEscaleIdx=-1;}
 function setVal(id,v){let e=document.getElementById(id);if(e)e.value=(v==null?'':v);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem('baltic_backup',JSON.stringify(D));}catch(e){}try{render();}catch(e){}if(window.__queueSync)window.__queueSync();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem('baltic_backup',JSON.stringify(D));}catch(e){}try{render();}catch(e){}}
 function rob(g){if(!g)return 0;return (+g.s||0)+(+g.a||0)+(+g.m||0)+(+g.t||0);}
 function last(a,k){if(!a||!a.length)return {v:'—',dd:'',hd:'00:00',da:'',ha:'00:00',d:'',escale:'—',q:0,b:'—',a:'',mach:'—',t:0,s:0,m:0};return [...a].sort((x,y)=>(x[k]||'').localeCompare(y[k]||''))[a.length-1]}
 function fmt(d){if(!d)return '';let x=new Date(d+'T00:00:00'),j=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],mo=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];return j[x.getDay()]+' '+String(x.getDate()).padStart(2,'0')+' '+mo[x.getMonth()]+' '+x.getFullYear()}
@@ -77,7 +77,7 @@ function cmToM3(t,cm){let tb=[...t].sort((a,b)=>a.cm-b.cm);if(tb.length<2||cm===
 function calcEau(){let a=cmToM3(D.fwAft,document.getElementById('e_aft').value);let b=cmToM3(D.fwStern,document.getElementById('e_stern').value);let ea=document.getElementById('convAft'),es=document.getElementById('convStern');if(ea)ea.textContent=a===null?'':Math.round(a*1000).toLocaleString()+' L';if(es)es.textContent=b===null?'':Math.round(b*1000).toLocaleString()+' L';}
 function showConv(){let cm=document.getElementById('g_tcm').value;let el=document.getElementById('convTank6');let L=cmToLitres(cm);el.textContent=L===null?'':L.toLocaleString()+' L';}
 function travRows(g){let out=[],seen={};for(let x of g.rows){let k=(x.d||'')+'|'+String(x.mach||'').trim().toUpperCase();if(!seen[k]){seen[k]={d:x.d,mach:x.mach,items:[]};out.push(seen[k]);}seen[k].items.push(x);}let heure=x=>{let m=String((x.h||'')+' '+(x.t||'')).match(/(\d{1,2})[H:](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;};let lastD=null;return out.map(gr=>{gr.items.sort((a,b)=>heure(a)-heure(b));let dcell=gr.d!==lastD?fmt(gr.d):'';lastD=gr.d;return `<tr><td>${dcell}</td><td>${escA(gr.mach||'')}</td><td>${gr.items.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${x.h?escA(String(x.h).replace(':','H'))+' - ':''}${escA(String(x.t||'')).replace(/\n/g,'<br>')}</span><span style="flex:none"><button class="ib" title="Modifier" onclick="editTrav(${x._i})">✏️</button> <button class="delbtn" title="Supprimer" onclick="del('trav',${x._i})">${TRASH}</button></span></div>`).join('')}</td><td></td></tr>`;}).join('');}
-function render(){
+  function render(){
 let dg=last(D.gas,'d'),de=last(D.eau,'d'),dv=last(D.voy,'dd'),db=last(D.bal,'d'),dt=last(D.trav,'d');
 let robDepE=[...D.gas].filter(x=>x.escale&&x.escale.trim().toUpperCase()==='ROB DEPART').sort((a,b)=>(a.d||'').localeCompare(b.d||'')).pop(),robArrE=[...D.gas].filter(x=>x.escale&&x.escale.trim().toUpperCase()==='ROB ARRIVEE').sort((a,b)=>(a.d||'').localeCompare(b.d||'')).pop(),autoGD=robDepE?rob(robDepE):'',autoGA=robArrE?rob(robArrE):'',autoConso=(autoGD!==''&&autoGA!=='')?autoGD-autoGA:'';
 let voyagesC=[...new Set(D.voy.map(x=>x.v).filter(Boolean))].sort().map(v=>`<div onclick="pickCombo('v_v','${v.replace(/'/g,"\\'")}')">${v}</div>`).join('');
@@ -112,229 +112,11 @@ function editVoyName(i){editVoyOld=voyagesList()[i];render();let e=document.getE
 function saveRenameVoy(i){let old=voyagesList()[i],nv=val('renameVoy').trim();if(!nv||!old)return;D.voy.forEach(v=>{if(v.v===old)v.v=nv;});editVoyOld=null;save();}
 function delVoyName(i){let old=voyagesList()[i];if(!old)return;D.voy=D.voy.filter(v=>v.v!==old);save();}
 function cancelRename(){editEscaleOld=null;editVoyOld=null;render();}
-function del(k,i){if(!Array.isArray(D[k]))return;i=+i;if(i<0||i>=D[k].length)return;D._tomb=D._tomb||[];D._tomb.push(k+'|'+JSON.stringify(D[k][i]));if(D._tomb.length>500)D._tomb=D._tomb.slice(-500);D[k].splice(i,1);save();}
-function addTab(){let cm=+val('tab_cm'),l=+val('tab_l');if(isNaN(cm)||isNaN(l)){alert('Mets cm et litres');return;}D.tank6.push({cm,l});D.tank6.sort((a,b)=>a.cm-b.cm);save();}
+function del(k,i){if(!Array.isArray(D[k]))return;i=+i;if(i<0||i>=D[k].length)return;D[k].splice(i,1);save();}
 function pickCombo(inp,val){let i=document.getElementById(inp);if(i){i.value=val;try{i.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}let l=document.getElementById(inp+'_list');if(l)l.hidden=true;}
 function toggleCombo(listId){document.querySelectorAll('.clist').forEach(c=>{if(c.id!==listId)c.hidden=true;});let l=document.getElementById(listId);if(l)l.hidden=!l.hidden;}
 function filterCombo(inp,listId){let i=document.getElementById(inp),l=document.getElementById(listId);if(!i||!l)return;l.hidden=false;let q=i.value.toLowerCase();[...l.children].forEach(c=>{c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';});}
 function pickEscale(inp,sel){let s2=document.getElementById(sel),i=document.getElementById(inp);if(s2&&i&&s2.value)i.value=s2.value;}
-function pickVoy(){let sel=document.getElementById('v_v_sel'),inp=document.getElementById('v_v');if(sel&&inp&&sel.value)inp.value=sel.value;}
 function calcConsoVoy(){let d=document.getElementById('v_gd'),a=document.getElementById('v_ga'),c=document.getElementById('v_c');if(!d||!a||!c)return;if(d.value!==''&&a.value!=='')c.value=(+d.value)-(+a.value);}
 function editVoy(idx){let x=D.voy[idx];if(!x)return;editVoyIdx=idx;render();setVal('v_v',x.v);setVal('v_dd',x.dd);setVal('v_hd',x.hd);setVal('v_da',x.da);setVal('v_ha',x.ha);setVal('v_gd',x.robDep);setVal('v_ga',x.robArr);setVal('v_c',x.conso);let el=document.getElementById('voy');if(el&&el.scrollIntoView)el.scrollIntoView();}
-function addVoy(){let o={v:val('v_v'),dd:val('v_dd'),hd:val('v_hd'),da:val('v_da'),ha:val('v_ha'),conso:+val('v_c')||'',robDep:+val('v_gd')||'',robArr:+val('v_ga')||''};if(editVoyIdx>=0){D.voy[editVoyIdx]=o;resetEditState();}else D.voy.push(o);save();}
-function editGas(idx){let x=D.gas[idx];if(!x)return;editGasIdx=idx;editGasEscale=x.escale||'';render();setVal('g_d',x.d);setVal('g_type',x.escale==='ROB DEPART'?'dep':x.escale==='ROB ARRIVEE'?'arr':'normal');updGasEscaleAff();setVal('g_s',x.s);setVal('g_a',x.a);setVal('g_m',x.m);setVal('g_tcm',x.tcm);setVal('g_o15',x.o15||'');setVal('g_o68',x.o68||'');showConv();let el=document.getElementById('gas');if(el&&el.scrollIntoView)el.scrollIntoView();}
-function gasEscaleToSave(){let t=val('g_type');if(t==='dep')return 'ROB DEPART';if(t==='arr')return 'ROB ARRIVEE';return editGasIdx>=0?editGasEscale:(D.escale||'');}
-function updGasEscaleAff(){let e=document.getElementById('g_escale_aff');if(e)e.value=gasEscaleToSave()||'En route';}
-function addGas(){let cm=val('g_tcm');let L=cmToLitres(cm);if(L===null){if(editGasIdx>=0){L=D.gas[editGasIdx].t;cm=D.gas[editGasIdx].tcm||'';}else{alert('Tank 6 : mets les cm.');return;}}let o={d:val('g_d'),escale:gasEscaleToSave(),s:+val('g_s')||0,a:+val('g_a')||0,m:+val('g_m')||0,t:L,tcm:cm,o15:+val('g_o15')||0,o68:+val('g_o68')||0};if(editGasIdx>=0){D.gas[editGasIdx]=o;resetEditState();}else D.gas.push(o);D.gas.sort((a,b)=>a.d.localeCompare(b.d));save();}
-function restoreEau(){D.eau=JSON.parse(JSON.stringify(def.eau));D.eau.sort((a,b)=>a.d.localeCompare(b.d));save();}
-function editEau(idx){let x=D.eau[idx];if(!x)return;editEauIdx=idx;editEauEscale=x.escale||'';render();setVal('e_d',x.d);setVal('e_escale_aff',x.escale||'En route');setVal('e_aft',x.aft);setVal('e_stern',x.stern);calcEau();let el=document.getElementById('eau');if(el&&el.scrollIntoView)el.scrollIntoView();}
-function addEau(){let a=cmToM3(D.fwAft,val('e_aft')),b=cmToM3(D.fwStern,val('e_stern'));let q=(a!==null||b!==null)?Math.round(((a||0)+(b||0))*10)/10:(editEauIdx>=0?D.eau[editEauIdx].q:0);let o={d:val('e_d'),escale:editEauIdx>=0?editEauEscale:(D.escale||''),q:q,aft:val('e_aft'),stern:val('e_stern')};if(editEauIdx>=0){D.eau[editEauIdx]=o;resetEditState();}else D.eau.push(o);D.eau.sort((a,b)=>a.d.localeCompare(b.d));save();}
-function editBal(idx){let x=D.bal[idx];if(!x)return;editBalIdx=idx;editBalEscale=x.escale||'';render();setVal('b_d',x.d);setVal('b_escale_aff',x.escale||'En route');setVal('b_b',x.b);setVal('b_a',x.a);let el=document.getElementById('eau');if(el&&el.scrollIntoView)el.scrollIntoView();}
-function addBal(){let o={d:val('b_d'),escale:editBalIdx>=0?editBalEscale:(D.escale||''),b:val('b_b'),a:val('b_a')};if(editBalIdx>=0){D.bal[editBalIdx]=o;resetEditState();}else D.bal.push(o);D.bal.sort((a,b)=>a.d.localeCompare(b.d));save();}
-function editTrav(idx){let x=D.trav[idx];if(!x)return;editTravIdx=idx;render();let d=document.getElementById('t_d'),l=document.getElementById('t_escale'),m=document.getElementById('t_m'),t=document.getElementById('t_t');if(d)d.value=x.d||'';if(l)l.value=x.escale||'';if(m)m.value=x.mach||'MP';if(t)t.value=x.t||'';let el=document.getElementById('trav');if(el&&el.scrollIntoView)el.scrollIntoView();}
-function insertHeureTrav(v){let t=document.getElementById('t_t');if(!t||!v)return;let h=v.replace(':','H')+' - ';let txt=t.value;if(txt&&!txt.endsWith('\n'))txt+=/à\s*$/.test(txt)?' ':'\n';t.value=txt+h;let p=document.getElementById('t_hpick');if(p)p.value='';t.focus();}
-function addTrav(){let _d=new Date(),_iso=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');let esc=val('t_escale').trim();let o={d:val('t_d')||(editTravIdx>=0?D.trav[editTravIdx].d:_iso),escale:esc||(editTravIdx>=0?D.trav[editTravIdx].escale:(D.escale||'')),mach:val('t_m'),h:editTravIdx>=0?(D.trav[editTravIdx].h||''):'',t:val('t_t')};if(editTravIdx>=0){D.trav[editTravIdx]=o;resetEditState();}else D.trav.push(o);save();}
-function toggleMach(i){selMach=selMach===i?-1:i;render();}
-function addTache(i){let n=val('t_n');if(!n){alert('Nom de la tâche ?');return;}D.mach[i].taches.push({n:n,dern:+val('t_dern')||0,inter:+val('t_inter')||0});save();}
-function delTache(i,j){D.mach[i].taches.splice(j,1);save();}
-function faitTache(i,j){let m=D.mach[i],t=m.taches[j];if(!confirm('Marquer "'+t.n+'" comme faite à '+m.horo+' h ?'))return;t.dern=m.horo;m.histo=m.histo||[];let d=new Date(),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');m.histo.push({n:t.n,horo:m.horo,d:iso});save();}
-function delHisto(i,k){D.mach[i].histo.splice(k,1);save();}
-function editMach(idx){let x=D.mach[idx];if(!x)return;editMachIdx=idx;render();setVal('m_n',x.n);setVal('m_horo',x.horo);let f=document.getElementById('m_n');if(f){f.scrollIntoView({block:'center'});f.focus();if(f.select)f.select();}}
-function addMach(){let o={n:val('m_n'),horo:+val('m_horo')||0};if(!o.n){alert('Nom de l\'équipement ?');return;}if(editMachIdx>=0){D.mach[editMachIdx]=Object.assign({},D.mach[editMachIdx],o);resetEditState();}else{o.taches=[];D.mach.push(o);}save();}
-function syncEscaleEnCours(){let cur=[...D.escales].filter(e=>!e.fin).sort((a,b)=>(a.debut||'').localeCompare(b.debut||''));D.escale=cur.length?cur[cur.length-1].escale:'';}
-function addEscale(){if(editEscaleIdx<0&&D.escales.some(e=>!e.fin)){alert('Une escale est encore en cours.');return;}let escale=val('es_escale').trim(),debut=val('es_deb');if(!escale){alert('Nom de la ville ?');return;}if(!debut){alert('Date de début ?');return;}if(editEscaleIdx>=0){D.escales[editEscaleIdx].escale=escale;D.escales[editEscaleIdx].debut=debut;resetEditState();}else D.escales.push({escale:escale,debut:debut,fin:''});syncEscaleEnCours();save();}
-function finirEscale(i){let x=D.escales[i];if(!x||x.fin)return;let d=new Date(),auj=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(auj<x.debut){alert('La date de fin est avant le début.');return;}x.fin=auj;syncEscaleEnCours();save();}
-function editEscale(idx){let x=D.escales[idx];if(!x)return;editEscaleIdx=idx;render();setVal('es_escale',x.escale);setVal('es_deb',x.debut);let el=document.getElementById('trav');if(el&&el.scrollIntoView)el.scrollIntoView();}
-function delEscale(i){if(i<0||i>=D.escales.length)return;D.escales.splice(i,1);syncEscaleEnCours();save();}
-function pickDate(id){let el=document.getElementById(id);if(!el)return;try{if(el.showPicker)el.showPicker();else el.focus();}catch(e){el.focus();}}
-function val(id){return document.getElementById(id).value}
-let SETTINGS=JSON.parse(localStorage.getItem('baltic_settings')||'null')||{ship:'M/V BALTIC TRADER',theme:'clair'};
-function applySettings(){document.title='JOURNAL MACHINE — '+SETTINGS.ship;document.getElementById('shipTitle').textContent=SETTINGS.ship;let tb=document.getElementById('themeBtn');if(tb)tb.textContent=SETTINGS.theme==='sombre'?'☀️':'🌙';document.body.classList.toggle('dark',SETTINGS.theme==='sombre');}
-function saveSettings(){localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));applySettings();if(window.__queueSync)window.__queueSync();}
-function toggleTheme(){SETTINGS.theme=SETTINGS.theme==='sombre'?'clair':'sombre';saveSettings();}
-function renameShip(){let n=prompt('Nom du navire :',SETTINGS.ship);if(n&&n.trim()){SETTINGS.ship=n.trim();saveSettings();}}
-function tick(){let d=new Date();let jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});let heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});let el=document.getElementById('clock');if(el)el.innerHTML=jour.charAt(0).toUpperCase()+jour.slice(1)+'<small>'+heure+'</small>';}
-setInterval(tick,1000);tick();applySettings();
-function goTab(t){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));let b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.classList.add('on');document.querySelectorAll('main section').forEach(s2=>s2.classList.add('hidden'));let el=document.getElementById(t);if(el)el.classList.remove('hidden');}
-document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
-try{render();}catch(e){D=JSON.parse(JSON.stringify(def));try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e2){}try{render();}catch(e3){document.getElementById('dash').innerHTML='<div class="card"><h2>Donnees reparees</h2><p>Les anciennes donnees etaient abimees, l appli est repartie sur les donnees par defaut. Reessaie d ajouter.</p></div>';}}
-</script>
-<script>
-window.__syncPending=localStorage.getItem('baltic_pending')==='1';
-window.__syncTs=+localStorage.getItem('baltic_updatedAt')||0;
-window.__queueSync=function(){window.__syncPending=true;window.__syncTs=Date.now();try{localStorage.setItem('baltic_pending','1');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}if(window.__pushSync)window.__pushSync();else if(window.__pill)window.__pill();};
-window.__pill=function(txt,col){var p=document.getElementById('syncPill');if(!p)return;if(!navigator.onLine){p.textContent='● Hors ligne';p.style.background='#6b7280';return;}if(txt){p.textContent=txt;p.style.background=col||'#f59e0b';return;}if(window.__syncPending){p.textContent='● Connexion…';p.style.background='#f59e0b';}else{p.textContent='● Synchronisé ✓';p.style.background='#059669';}};
-window.addEventListener('offline',function(){window.__pill();});
-window.addEventListener('online',function(){window.__pill();if(window.__pushSync)window.__pushSync(true);});
-document.getElementById('syncPill').onclick=function(){if(window.__pushSync)window.__pushSync(true);};
-window.__pill();
-</script>
-  <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
-  authDomain: "stock-8e896.firebaseapp.com",
-  projectId: "stock-8e896",
-  storageBucket: "stock-8e896.firebasestorage.app",
-  messagingSenderId: "564178126888",
-  appId: "1:564178126888:web:da11aae770b83095074d1d"
-};
-
-const ALLOWED_EMAIL = "narivelojb@gmail.com";
-
-const app = initializeApp(firebaseConfig);
-const fs = getFirestore(app);
-const auth = getAuth(app);
-const provider = new GoogleAuthProvider();
-
-try { await enableIndexedDbPersistence(fs); } catch(e) {}
-
-const ref = doc(fs, "historique", "main");
-let ready=false, applying=false, timer=null, lastRemote=0, authed=false;
-
-function showLogin(msg){
-  let ov = document.getElementById('authOverlay');
-  if(!ov){
-    ov = document.createElement('div');
-    ov.id = 'authOverlay';
-    ov.style.cssText = 'position:fixed;inset:0;background:#0b2e4f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:20px;text-align:center;font-family:Arial,sans-serif';
-    ov.innerHTML = '<h1 style="margin:0 0 8px">JOURNAL MACHINE</h1><p style="opacity:.8;margin:0 0 24px">Connexion requise</p><button id="googleBtn" style="background:#fff;color:#000;border:0;padding:12px 24px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer">🔐 Se connecter avec Google</button><p id="authMsg" style="opacity:.7;margin-top:20px;font-size:13px;max-width:400px">'+(msg||'')+'</p>';
-    document.body.appendChild(ov);
-    document.getElementById('googleBtn').onclick = () => signInWithPopup(auth, provider).catch(e=>{
-      document.getElementById('authMsg').textContent = "Erreur : " + e.message;
-    });
-  } else {
-    const m = document.getElementById('authMsg');
-    if(m) m.textContent = msg||'';
-  }
-}
-function hideLogin(){ let ov=document.getElementById('authOverlay'); if(ov) ov.remove(); }
-
-function ensureLogoutBtn(){
-  if(document.getElementById('logoutBtn')) return;
-  const target = document.querySelector('header .head > div:last-child');
-  if(!target) return;
-  const b = document.createElement('button');
-  b.id='logoutBtn'; b.className='ib'; b.title='Déconnexion';
-  b.style.cssText='font-size:14px;padding:2px 4px;margin-top:4px;margin-left:4px';
-  b.textContent='🚪';
-  b.onclick = () => { if(confirm('Se déconnecter ?')) signOut(auth); };
-  target.appendChild(b);
-}
-
-onAuthStateChanged(auth, async user => {
-  if(!user){ authed=false; ready=false; showLogin(); return; }
-  if(user.email && user.email.toLowerCase() !== ALLOWED_EMAIL.toLowerCase()){
-    showLogin('Compte non autorisé : ' + user.email);
-    await signOut(auth);
-    return;
-  }
-  authed=true; hideLogin(); ensureLogoutBtn(); await startSync();
-});
-
-function count(x){let n=0;if(x&&typeof x==='object')for(let k of Object.keys(x))if(Array.isArray(x[k]))n+=x[k].length;return n;}
-function recCount(x){return ['trav','gas','eau','bal','voy','escales'].reduce((n,k)=>n+((x&&Array.isArray(x[k]))?x[k].length:0),0);}
-
-function mergeData(local,remote){
-  let out=JSON.parse(JSON.stringify(remote||{}));
-  let tomb=new Set([...(local._tomb||[]),...(remote._tomb||[])]);
-  out._tomb=[...tomb].slice(-500);
-  for(let k of ['trav','gas','eau','bal','voy']){
-    let seen=new Map();
-    for(let x of [...(remote[k]||[]),...(local[k]||[])]){let j=JSON.stringify(x);if(!tomb.has(k+'|'+j))seen.set(j,x);}
-    out[k]=[...seen.values()];
-  }
-  {let seen=new Map();
-   for(let x of [...(remote.escales||[]),...(local.escales||[])]){
-     if(tomb.has('escales|'+JSON.stringify(x)))continue;
-     let key=(x.escale||'')+'|'+(x.debut||'');let old=seen.get(key);
-     if(!old||(!old.fin&&x.fin))seen.set(key,x);
-   }
-   out.escales=[...seen.values()];}
-  {let seen=new Map();
-   for(let m of [...(remote.mach||[]),...(local.mach||[])]){
-     let old=seen.get(m.n);
-     if(!old){seen.set(m.n,JSON.parse(JSON.stringify(m)));continue;}
-     let keep=(+m.horo||0)>(+old.horo||0)?JSON.parse(JSON.stringify(m)):old;
-     let taches=new Map();
-     for(let t of [...(old.taches||[]),...(m.taches||[])]){
-       let ot=taches.get(t.n);
-       if(!ot||(+t.dern||0)>(+ot.dern||0))taches.set(t.n,t);
-     }
-     keep.taches=[...taches.values()];
-     let histo=new Map();
-     for(let h of [...(old.histo||[]),...(m.histo||[])])histo.set(JSON.stringify(h),h);
-     keep.histo=[...histo.values()];
-     seen.set(m.n,keep);
-   }
-   out.mach=[...seen.values()];}
-  for(let k of Object.keys(local))if(!(k in out))out[k]=local[k];
-  if(local.aeTasks1)out.aeTasks1=1;
-  if(local.mp3606)out.mp3606=1;
-  return out;
-}
-
-function applyRemote(r){
-  if(recCount(r.data)===0&&recCount(D)>0){window.__syncTs=Date.now();window.__syncPending=true;lastRemote=r.updatedAt||0;setTimeout(()=>push(),0);return;}
-  applying=true;
-  try{
-    let nd=r.data||{};
-    for(let k of Object.keys(def)){if(!Array.isArray(nd[k]))nd[k]=JSON.parse(JSON.stringify(def[k]));}
-    for(let k of ['gas','eau','bal','trav'])(nd[k]||[]).forEach(x=>{if(x.lieu!==undefined&&x.escale===undefined)x.escale=x.lieu;delete x.lieu;});
-    D=nd;
-    try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
-    if(r.ship){SETTINGS.ship=r.ship;try{localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));}catch(e){}applySettings();}
-    window.__syncTs=r.updatedAt||Date.now();lastRemote=window.__syncTs;window.__syncPending=false;
-    try{localStorage.setItem('baltic_pending','0');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}
-    render();
-  }catch(e){console.error(e);}
-  applying=false;window.__pill();
-}
-
-async function push(){
-  if(!ready||applying||!authed)return;
-  window.__pill();
-  try{
-    const snap=await getDoc(ref);
-    if(snap.exists()&&snap.data()&&snap.data().data&&(snap.data().updatedAt||0)>lastRemote){
-      let merged=mergeData(D,snap.data().data);
-      if(JSON.stringify(merged)!==JSON.stringify(D)){D=merged;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();}
-    }
-    let ts=Math.max(Date.now(),window.__syncTs||0);window.__syncTs=ts;
-    await setDoc(ref,{data:JSON.parse(JSON.stringify(D)),ship:SETTINGS.ship||'',updatedAt:ts});
-    lastRemote=ts;window.__syncPending=false;
-    try{localStorage.setItem('baltic_pending','0');}catch(e){}
-    window.__pill();
-  }catch(e){console.error(e);window.__pill('● Erreur synchro','#dc2626');}
-}
-window.__pushSync=function(now){if(!ready||!authed){window.__pill();return;}clearTimeout(timer);timer=setTimeout(push,now?0:700);};
-
-async function startSync(){
-  if(ready) return;
-  try{
-    const snap=await getDoc(ref);
-    ready=true;
-    if(!snap.exists()||!snap.data()||!snap.data().data){
-      window.__syncPending=true;if(!window.__syncTs)window.__syncTs=Date.now();
-      await push();
-    }else{
-      const r=snap.data();lastRemote=r.updatedAt||0;
-      if(window.__syncPending){D=mergeData(D,r.data);try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();await push();}
-      else if(!window.__syncTs&&count(D)>count(r.data)){window.__syncTs=Date.now();window.__syncPending=true;await push();}
-      else{applyRemote(r);}
-    }
-    onSnapshot(ref,s=>{
-      if(!s.exists()||applying)return;
-      const r=s.data();if(!r||!r.data)return;
-      if((r.updatedAt||0)<=lastRemote)return;
-      if(window.__syncPending){window.__pushSync(true);return;}
-      applyRemote(r);
-    },e=>{console.error(e);window.__pill('● Erreur synchro','#dc2626');});
-    window.__pill();
-  }catch(e){console.error(e);ready=true;window.__pill(navigator.onLine?'● Erreur synchro':null,'#dc2626');}
-}
-</script>
-</body></html>
+function addVoy(){let o={v:val('v_v'),dd:val('v_dd'),hd:val('v_hd'),da:val('v_da'),ha:val('v_ha'),conso:+val('v_c')||'',robDep:+val('v_gd')||'',robArr:+val('v_ga')||''};if(editVoyIdx>=0){D.voy[editVoyIdx]=o;resetEditState();}else D.voy.push(o);save
