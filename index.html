@@ -64,7 +64,7 @@ D.voy.forEach(v=>{if(!v.dd)v.dd='2026-06-11';if(!v.da)v.da=v.dd;if(!v.hd)v.hd='0
 D.eau.forEach(x=>{x.q=num(x.q)});D.mach.forEach(x=>{x.horo=num(x.horo);x.dern=num(x.dern);x.inter=num(x.inter);x.n=String(x.n||'').replace(/^MA\s*([123])$/,'AE$1');if(!Array.isArray(x.taches))x.taches=[{n:x.note||'Vidange',dern:x.dern,inter:x.inter}];x.taches.forEach(t=>{t.dern=num(t.dern);t.inter=num(t.inter)});});
 let editTravIdx=-1,editVoyIdx=-1,editGasIdx=-1,editEauIdx=-1,editBalIdx=-1,editGasEscale='',editEauEscale='',editBalEscale='',editMachIdx=-1,editEscaleIdx=-1,selMach=-1;
 function setVal(id,v){let e=document.getElementById(id);if(e)e.value=(v==null?'':v);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}try{render();}catch(e){}if(window.__queueSync)window.__queueSync();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem('baltic_backup',JSON.stringify(D));}catch(e){}try{render();}catch(e){}if(window.__queueSync)window.__queueSync();}
 function rob(g){if(!g)return 0;return (+g.s||0)+(+g.a||0)+(+g.m||0)+(+g.t||0);}
 function last(a,k){if(!a||!a.length)return {v:'—',dd:'',hd:'00:00',da:'',ha:'00:00',d:'',escale:'—',q:0,b:'—',a:'',mach:'—',t:0,s:0,m:0};return [...a].sort((x,y)=>(x[k]||'').localeCompare(y[k]||''))[a.length-1]}
 function fmt(d){if(!d)return '';let x=new Date(d+'T00:00:00'),j=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],mo=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];return j[x.getDay()]+' '+String(x.getDate()).padStart(2,'0')+' '+mo[x.getMonth()]+' '+x.getFullYear()}
@@ -73,7 +73,7 @@ function cmToLitres(cm){let t=[...D.tank6].sort((a,b)=>a.cm-b.cm);if(t.length<2|
 function cmToM3(t,cm){let tb=[...t].sort((a,b)=>a.cm-b.cm);if(tb.length<2||cm===''||isNaN(cm))return null;cm=+cm;for(let p of tb)if(p.cm===cm)return p.m3;if(cm<tb[0].cm){let a=tb[0],b=tb[1];return a.m3+(cm-a.cm)*(b.m3-a.m3)/(b.cm-a.cm);}if(cm>tb[tb.length-1].cm){let a=tb[tb.length-2],b=tb[tb.length-1];return a.m3+(cm-a.cm)*(b.m3-a.m3)/(b.cm-a.cm);}for(let i=0;i<tb.length-1;i++){let a=tb[i],b=tb[i+1];if(cm>a.cm&&cm<b.cm)return a.m3+(cm-a.cm)*(b.m3-a.m3)/(b.cm-a.cm);}return null;}
 function calcEau(){let a=cmToM3(D.fwAft,document.getElementById('e_aft').value);let b=cmToM3(D.fwStern,document.getElementById('e_stern').value);let ea=document.getElementById('convAft'),es=document.getElementById('convStern');if(ea)ea.textContent=a===null?'':Math.round(a*1000).toLocaleString()+' L';if(es)es.textContent=b===null?'':Math.round(b*1000).toLocaleString()+' L';}
 function showConv(){let cm=document.getElementById('g_tcm').value;let el=document.getElementById('convTank6');let L=cmToLitres(cm);el.textContent=L===null?'':L.toLocaleString()+' L';}
-function travRows(g){let out=[],seen={};for(let x of g.rows){let k=(x.d||'')+'|'+(x.mach||'');if(!seen[k]){seen[k]={d:x.d,mach:x.mach,items:[]};out.push(seen[k]);}seen[k].items.push(x);}let heure=x=>{let m=String((x.h||'')+' '+(x.t||'')).match(/(\d{1,2})[H:](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;};let lastD=null;return out.map(gr=>{gr.items.sort((a,b)=>heure(a)-heure(b));let dcell=gr.d!==lastD?fmt(gr.d):'';lastD=gr.d;return `<tr><td>${dcell}</td><td>${gr.mach||''}</td><td>${gr.items.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${x.h?x.h.replace(':','H')+' - ':''}${String(x.t||'').replace(/\n/g,'<br>')}</span><span style="flex:none"><button class="ib" title="Modifier" onclick="editTrav(${x._i})">✏️</button> <button class="delbtn" title="Supprimer" onclick="del('trav',${x._i})">${TRASH}</button></span></div>`).join('')}</td><td></td></tr>`;}).join('');}
+function travRows(g){let out=[],seen={};for(let x of g.rows){let k=(x.d||'')+'|'+String(x.mach||'').trim().toUpperCase();if(!seen[k]){seen[k]={d:x.d,mach:x.mach,items:[]};out.push(seen[k]);}seen[k].items.push(x);}let heure=x=>{let m=String((x.h||'')+' '+(x.t||'')).match(/(\d{1,2})[H:](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;};let lastD=null;return out.map(gr=>{gr.items.sort((a,b)=>heure(a)-heure(b));let dcell=gr.d!==lastD?fmt(gr.d):'';lastD=gr.d;return `<tr><td>${dcell}</td><td>${gr.mach||''}</td><td>${gr.items.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${x.h?x.h.replace(':','H')+' - ':''}${String(x.t||'').replace(/\n/g,'<br>')}</span><span style="flex:none"><button class="ib" title="Modifier" onclick="editTrav(${x._i})">✏️</button> <button class="delbtn" title="Supprimer" onclick="del('trav',${x._i})">${TRASH}</button></span></div>`).join('')}</td><td></td></tr>`;}).join('');}
 function render(){
 let dg=last(D.gas,'d'),de=last(D.eau,'d'),dv=last(D.voy,'dd'),db=last(D.bal,'d'),dt=last(D.trav,'d');
 let robDepE=[...D.gas].filter(x=>x.escale&&x.escale.trim().toUpperCase()==='ROB DEPART').sort((a,b)=>(a.d||'').localeCompare(b.d||'')).pop(),robArrE=[...D.gas].filter(x=>x.escale&&x.escale.trim().toUpperCase()==='ROB ARRIVEE').sort((a,b)=>(a.d||'').localeCompare(b.d||'')).pop(),autoGD=robDepE?rob(robDepE):'',autoGA=robArrE?rob(robArrE):'',autoConso=(autoGD!==''&&autoGA!=='')?autoGD-autoGA:'';
@@ -110,7 +110,7 @@ function editVoyName(i){editVoyOld=voyagesList()[i];render();let e=document.getE
 function saveRenameVoy(i){let old=voyagesList()[i],nv=val('renameVoy').trim();if(!nv||!old)return;D.voy.forEach(v=>{if(v.v===old)v.v=nv;});editVoyOld=null;save();}
 function delVoyName(i){let old=voyagesList()[i];if(!old)return;D.voy=D.voy.filter(v=>v.v!==old);save();}
 function cancelRename(){editEscaleOld=null;editVoyOld=null;render();}
-function del(k,i){if(!Array.isArray(D[k]))return;i=+i;if(i<0||i>=D[k].length)return;D[k].splice(i,1);save();}
+function del(k,i){if(!Array.isArray(D[k]))return;i=+i;if(i<0||i>=D[k].length)return;D._tomb=D._tomb||[];D._tomb.push(k+'|'+JSON.stringify(D[k][i]));if(D._tomb.length>500)D._tomb=D._tomb.slice(-500);D[k].splice(i,1);save();}
 function addTab(){let cm=+val('tab_cm'),l=+val('tab_l');if(isNaN(cm)||isNaN(l)){alert('Mets cm et litres');return;}D.tank6.push({cm,l});D.tank6.sort((a,b)=>a.cm-b.cm);save();}
 function pickCombo(inp,val){let i=document.getElementById(inp);if(i){i.value=val;try{i.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}let l=document.getElementById(inp+'_list');if(l)l.hidden=true;}
 function toggleCombo(listId){document.querySelectorAll('.clist').forEach(c=>{if(c.id!==listId)c.hidden=true;});let l=document.getElementById(listId);if(l)l.hidden=!l.hidden;}
@@ -177,7 +177,48 @@ try { await enableIndexedDbPersistence(fs); } catch(e) {}
 const ref = doc(fs, "historique", "main");
 let ready=false, applying=false, timer=null, lastRemote=0;
 function count(x){let n=0;if(x&&typeof x==='object')for(let k of Object.keys(x))if(Array.isArray(x[k]))n+=x[k].length;return n;}
+
+function recCount(x){return ['trav','gas','eau','bal','voy','escales'].reduce((n,k)=>n+((x&&Array.isArray(x[k]))?x[k].length:0),0);}
+function mergeData(local,remote){
+  let out=JSON.parse(JSON.stringify(remote||{}));
+  let tomb=new Set([...(local._tomb||[]),...(remote._tomb||[])]);
+  out._tomb=[...tomb].slice(-500);
+  for(let k of ['trav','gas','eau','bal','voy']){
+    let seen=new Map();
+    for(let x of [...(remote[k]||[]),...(local[k]||[])]){let j=JSON.stringify(x);if(!tomb.has(k+'|'+j))seen.set(j,x);}
+    out[k]=[...seen.values()];
+  }
+  {let seen=new Map();
+   for(let x of [...(remote.escales||[]),...(local.escales||[])]){
+     if(tomb.has('escales|'+JSON.stringify(x)))continue;
+     let key=(x.escale||'')+'|'+(x.debut||'');let old=seen.get(key);
+     if(!old||(!old.fin&&x.fin))seen.set(key,x);
+   }
+   out.escales=[...seen.values()];}
+  {let seen=new Map();
+   for(let m of [...(remote.mach||[]),...(local.mach||[])]){
+     let old=seen.get(m.n);
+     if(!old){seen.set(m.n,JSON.parse(JSON.stringify(m)));continue;}
+     let keep=(+m.horo||0)>(+old.horo||0)?JSON.parse(JSON.stringify(m)):old;
+     let taches=new Map();
+     for(let t of [...(old.taches||[]),...(m.taches||[])]){
+       let ot=taches.get(t.n);
+       if(!ot||(+t.dern||0)>(+ot.dern||0))taches.set(t.n,t);
+     }
+     keep.taches=[...taches.values()];
+     let histo=new Map();
+     for(let h of [...(old.histo||[]),...(m.histo||[])])histo.set(JSON.stringify(h),h);
+     keep.histo=[...histo.values()];
+     seen.set(m.n,keep);
+   }
+   out.mach=[...seen.values()];}
+  for(let k of Object.keys(local))if(!(k in out))out[k]=local[k];
+  if(local.aeTasks1)out.aeTasks1=1;
+  if(local.mp3606)out.mp3606=1;
+  return out;
+}
 function applyRemote(r){
+  if(recCount(r.data)===0&&recCount(D)>0){window.__syncTs=Date.now();window.__syncPending=true;lastRemote=r.updatedAt||0;setTimeout(()=>push(),0);return;}
   applying=true;
   try{
     let nd=r.data||{};
@@ -196,7 +237,12 @@ async function push(){
   if(!ready||applying)return;
   window.__pill();
   try{
-    let ts=window.__syncTs||Date.now();
+    const snap=await getDoc(ref);
+    if(snap.exists()&&snap.data()&&snap.data().data&&(snap.data().updatedAt||0)>lastRemote){
+      let merged=mergeData(D,snap.data().data);
+      if(JSON.stringify(merged)!==JSON.stringify(D)){D=merged;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();}
+    }
+    let ts=Math.max(Date.now(),window.__syncTs||0);window.__syncTs=ts;
     await setDoc(ref,{data:JSON.parse(JSON.stringify(D)),ship:SETTINGS.ship||'',updatedAt:ts});
     lastRemote=ts;window.__syncPending=false;
     try{localStorage.setItem('baltic_pending','0');}catch(e){}
@@ -212,7 +258,7 @@ try{
     await push();
   }else{
     const r=snap.data();lastRemote=r.updatedAt||0;
-    if(window.__syncPending&&window.__syncTs>(r.updatedAt||0)){await push();}
+    if(window.__syncPending){D=mergeData(D,r.data);try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();await push();}
     else if(!window.__syncTs&&count(D)>count(r.data)){window.__syncTs=Date.now();window.__syncPending=true;await push();}
     else{applyRemote(r);}
   }
