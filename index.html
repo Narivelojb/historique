@@ -35,7 +35,7 @@ body.dark .vert{background:#123f24;color:#bfffcf}body.dark .orange{background:#4
 body.dark .bar{background:#333}body.dark h1,body.dark h2,body.dark label,body.dark p{color:#fff}body.dark .card h2{background:#111}
 .combo{position:relative;display:flex}.combo input{flex:1;border-radius:10px 0 0 10px}.cbtn{width:44px;border:1px solid #333;background:#222;color:#fff;font-size:18px;border-radius:0 10px 10px 0;cursor:pointer}.clist{position:absolute;top:100%;left:0;right:0;max-height:220px;overflow:auto;background:#111;border:1px solid #444;border-radius:0 0 10px 10px;z-index:50}.clist div{padding:11px 10px;border-bottom:1px solid #333;cursor:pointer}.clist div:active{background:#2a6}.ib{font-size:18px;padding:5px 10px;border-radius:10px;cursor:pointer;border:none;background:transparent}.delbtn{background:transparent;border:none;padding:4px 8px;cursor:pointer}.delbtn svg{display:block;width:16px;height:16px}td{white-space:pre-line}
 </style></head><body>
-<header><div class="head"><div style="display:flex;gap:12px;align-items:center"><svg width="52" height="52" style="flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0b2e4f"/><rect x="24" y="24" width="15" height="13" fill="#e67e22"/><rect x="41" y="24" width="15" height="13" fill="#ffcc00"/><rect x="58" y="24" width="15" height="13" fill="#e74c3c"/><rect x="32" y="39" width="15" height="13" fill="#ffffff"/><rect x="49" y="39" width="15" height="13" fill="#4db8ff"/><path d="M12 56 L88 56 L78 74 L24 74 Z" fill="#ffffff"/><path d="M8 84 Q20 76 32 84 T56 84 T80 84 T96 84" fill="none" stroke="#4db8ff" stroke-width="5" stroke-linecap="round"/></svg><div><h1>JOURNAL MACHINE</h1><h1><span id="shipTitle">M/V BALTIC TRADER</span> <button class="ib" style="font-size:14px;padding:2px 4px" title="Nom du navire" onclick="renameShip()">✏️</button></h1></div></div><div style="text-align:right"><div id="clock"></div><button class="ib" id="themeBtn" style="font-size:14px;padding:2px 4px;margin-top:4px" title="Thème" onclick="toggleTheme()">🌙</button></div></div></header>
+<header><div class="head"><div style="display:flex;gap:12px;align-items:center"><svg width="52" height="52" style="flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0b2e4f"/><rect x="24" y="24" width="15" height="13" fill="#e67e22"/><rect x="41" y="24" width="15" height="13" fill="#ffcc00"/><rect x="58" y="24" width="15" height="13" fill="#e74c3c"/><rect x="32" y="39" width="15" height="13" fill="#ffffff"/><rect x="49" y="39" width="15" height="13" fill="#4db8ff"/><path d="M12 56 L88 56 L78 74 L24 74 Z" fill="#ffffff"/><path d="M8 84 Q20 76 32 84 T56 84 T80 84 T96 84" fill="none" stroke="#4db8ff" stroke-width="5" stroke-linecap="round"/></svg><div><h1>JOURNAL MACHINE</h1><h1><span id="shipTitle">M/V BALTIC TRADER</span> <button class="ib" style="font-size:14px;padding:2px 4px" title="Nom du navire" onclick="renameShip()">✏️</button></h1></div></div><div style="text-align:right"><div id="clock"></div><span id="syncPill" title="Synchronisation" style="display:inline-block;background:#f59e0b;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;vertical-align:middle;margin-right:6px;cursor:pointer">● Connexion…</span><button class="ib" id="themeBtn" style="font-size:14px;padding:2px 4px;margin-top:4px" title="Thème" onclick="toggleTheme()">🌙</button></div></div></header>
 <nav><button data-t="dash" class="on">Tableau de bord</button><button data-t="voy">Voyage</button><button data-t="trav">Escale+travaux</button><button data-t="mach">PMS</button><button data-t="gas">Gasoil+Oil</button><button data-t="eau">Eau + Ballast</button><button data-t="listes">Escales / Voyages</button></nav>
 <main><section id="dash"></section><section id="mach" class="hidden"></section><section id="voy" class="hidden"></section><section id="trav" class="hidden"></section><section id="gas" class="hidden"></section><section id="eau" class="hidden"></section><section id="listes" class="hidden"></section></main>
 <script>
@@ -64,7 +64,7 @@ D.voy.forEach(v=>{if(!v.dd)v.dd='2026-06-11';if(!v.da)v.da=v.dd;if(!v.hd)v.hd='0
 D.eau.forEach(x=>{x.q=num(x.q)});D.mach.forEach(x=>{x.horo=num(x.horo);x.dern=num(x.dern);x.inter=num(x.inter);x.n=String(x.n||'').replace(/^MA\s*([123])$/,'AE$1');if(!Array.isArray(x.taches))x.taches=[{n:x.note||'Vidange',dern:x.dern,inter:x.inter}];x.taches.forEach(t=>{t.dern=num(t.dern);t.inter=num(t.inter)});});
 let editTravIdx=-1,editVoyIdx=-1,editGasIdx=-1,editEauIdx=-1,editBalIdx=-1,editGasEscale='',editEauEscale='',editBalEscale='',editMachIdx=-1,editEscaleIdx=-1,selMach=-1;
 function setVal(id,v){let e=document.getElementById(id);if(e)e.value=(v==null?'':v);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}try{render();}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}try{render();}catch(e){}if(window.__queueSync)window.__queueSync();}
 function rob(g){if(!g)return 0;return (+g.s||0)+(+g.a||0)+(+g.m||0)+(+g.t||0);}
 function last(a,k){if(!a||!a.length)return {v:'—',dd:'',hd:'00:00',da:'',ha:'00:00',d:'',escale:'—',q:0,b:'—',a:'',mach:'—',t:0,s:0,m:0};return [...a].sort((x,y)=>(x[k]||'').localeCompare(y[k]||''))[a.length-1]}
 function fmt(d){if(!d)return '';let x=new Date(d+'T00:00:00'),j=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],mo=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];return j[x.getDay()]+' '+String(x.getDate()).padStart(2,'0')+' '+mo[x.getMonth()]+' '+x.getFullYear()}
@@ -147,7 +147,7 @@ function pickDate(id){let el=document.getElementById(id);if(!el)return;try{if(el
 function val(id){return document.getElementById(id).value}
 let SETTINGS=JSON.parse(localStorage.getItem('baltic_settings')||'null')||{ship:'M/V BALTIC TRADER',theme:'clair'};
 function applySettings(){document.title='JOURNAL MACHINE — '+SETTINGS.ship;document.getElementById('shipTitle').textContent=SETTINGS.ship;let tb=document.getElementById('themeBtn');if(tb)tb.textContent=SETTINGS.theme==='sombre'?'☀️':'🌙';document.body.classList.toggle('dark',SETTINGS.theme==='sombre');}
-function saveSettings(){localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));applySettings();}
+function saveSettings(){localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));applySettings();if(window.__queueSync)window.__queueSync();}
 function toggleTheme(){SETTINGS.theme=SETTINGS.theme==='sombre'?'clair':'sombre';saveSettings();}
 function renameShip(){let n=prompt('Nom du navire :',SETTINGS.ship);if(n&&n.trim()){SETTINGS.ship=n.trim();saveSettings();}}
 function tick(){let d=new Date();let jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});let heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});let el=document.getElementById('clock');if(el)el.innerHTML=jour.charAt(0).toUpperCase()+jour.slice(1)+'<small>'+heure+'</small>';}
@@ -155,4 +155,74 @@ setInterval(tick,1000);tick();applySettings();
 function goTab(t){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));let b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.classList.add('on');document.querySelectorAll('main section').forEach(s2=>s2.classList.add('hidden'));let el=document.getElementById(t);if(el)el.classList.remove('hidden');}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
 try{render();}catch(e){D=JSON.parse(JSON.stringify(def));try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e2){}try{render();}catch(e3){document.getElementById('dash').innerHTML='<div class="card"><h2>Donnees reparees</h2><p>Les anciennes donnees etaient abimees, l appli est repartie sur les donnees par defaut. Reessaie d ajouter.</p></div>';}}
-</script></body></html>
+</script>
+<script>
+window.__syncPending=localStorage.getItem('baltic_pending')==='1';
+window.__syncTs=+localStorage.getItem('baltic_updatedAt')||0;
+window.__queueSync=function(){window.__syncPending=true;window.__syncTs=Date.now();try{localStorage.setItem('baltic_pending','1');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}if(window.__pushSync)window.__pushSync();else if(window.__pill)window.__pill();};
+window.__pill=function(txt,col){var p=document.getElementById('syncPill');if(!p)return;if(!navigator.onLine){p.textContent='● Hors ligne';p.style.background='#6b7280';return;}if(txt){p.textContent=txt;p.style.background=col||'#f59e0b';return;}if(window.__syncPending){p.textContent='● Connexion…';p.style.background='#f59e0b';}else{p.textContent='● Synchronisé ✓';p.style.background='#059669';}};
+window.addEventListener('offline',function(){window.__pill();});
+window.addEventListener('online',function(){window.__pill();if(window.__pushSync)window.__pushSync(true);});
+document.getElementById('syncPill').onclick=function(){if(window.__pushSync)window.__pushSync(true);};
+window.__pill();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA", authDomain: "stock-8e896.firebaseapp.com", projectId: "stock-8e896", storageBucket: "stock-8e896.firebasestorage.app", messagingSenderId: "564178126888", appId: "1:564178126888:web:da11aae770b83095074d1d" };
+const app = initializeApp(firebaseConfig);
+const fs = getFirestore(app);
+try { await enableIndexedDbPersistence(fs); } catch(e) {}
+const ref = doc(fs, "historique", "main");
+let ready=false, applying=false, timer=null, lastRemote=0;
+function count(x){let n=0;if(x&&typeof x==='object')for(let k of Object.keys(x))if(Array.isArray(x[k]))n+=x[k].length;return n;}
+function applyRemote(r){
+  applying=true;
+  try{
+    let nd=r.data||{};
+    for(let k of Object.keys(def)){if(!Array.isArray(nd[k]))nd[k]=JSON.parse(JSON.stringify(def[k]));}
+    for(let k of ['gas','eau','bal','trav'])(nd[k]||[]).forEach(x=>{if(x.lieu!==undefined&&x.escale===undefined)x.escale=x.lieu;delete x.lieu;});
+    D=nd;
+    try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
+    if(r.ship){SETTINGS.ship=r.ship;try{localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));}catch(e){}applySettings();}
+    window.__syncTs=r.updatedAt||Date.now();lastRemote=window.__syncTs;window.__syncPending=false;
+    try{localStorage.setItem('baltic_pending','0');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}
+    render();
+  }catch(e){console.error(e);}
+  applying=false;window.__pill();
+}
+async function push(){
+  if(!ready||applying)return;
+  window.__pill();
+  try{
+    let ts=window.__syncTs||Date.now();
+    await setDoc(ref,{data:JSON.parse(JSON.stringify(D)),ship:SETTINGS.ship||'',updatedAt:ts});
+    lastRemote=ts;window.__syncPending=false;
+    try{localStorage.setItem('baltic_pending','0');}catch(e){}
+    window.__pill();
+  }catch(e){console.error(e);window.__pill('● Erreur synchro','#dc2626');}
+}
+window.__pushSync=function(now){if(!ready){window.__pill();return;}clearTimeout(timer);timer=setTimeout(push,now?0:700);};
+try{
+  const snap=await getDoc(ref);
+  ready=true;
+  if(!snap.exists()||!snap.data()||!snap.data().data){
+    window.__syncPending=true;if(!window.__syncTs)window.__syncTs=Date.now();
+    await push();
+  }else{
+    const r=snap.data();lastRemote=r.updatedAt||0;
+    if(window.__syncPending&&window.__syncTs>(r.updatedAt||0)){await push();}
+    else if(!window.__syncTs&&count(D)>count(r.data)){window.__syncTs=Date.now();window.__syncPending=true;await push();}
+    else{applyRemote(r);}
+  }
+  onSnapshot(ref,s=>{
+    if(!s.exists()||applying)return;
+    const r=s.data();if(!r||!r.data)return;
+    if((r.updatedAt||0)<=lastRemote)return;
+    if(window.__syncPending){window.__pushSync(true);return;}
+    applyRemote(r);
+  },e=>{console.error(e);window.__pill('● Erreur synchro','#dc2626');});
+  window.__pill();
+}catch(e){console.error(e);ready=true;window.__pill(navigator.onLine?'● Erreur synchro':null,'#dc2626');}
+</script>
+</body></html>
