@@ -158,7 +158,17 @@ function goTab(t){document.querySelectorAll('nav button[data-t]').forEach(x=>x.c
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
 try{render();}catch(e){D=JSON.parse(JSON.stringify(def));try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e2){}try{render();}catch(e3){document.getElementById('dash').innerHTML='<div class="card"><h2>Donnees reparees</h2><p>Les anciennes donnees etaient abimees, l appli est repartie sur les donnees par defaut. Reessaie d ajouter.</p></div>';}}
 </script>
-<script type="module">
+<script>
+window.__syncPending=localStorage.getItem('baltic_pending')==='1';
+window.__syncTs=+localStorage.getItem('baltic_updatedAt')||0;
+window.__queueSync=function(){window.__syncPending=true;window.__syncTs=Date.now();try{localStorage.setItem('baltic_pending','1');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}if(window.__pushSync)window.__pushSync();else if(window.__pill)window.__pill();};
+window.__pill=function(txt,col){var p=document.getElementById('syncPill');if(!p)return;if(!navigator.onLine){p.textContent='● Hors ligne';p.style.background='#6b7280';return;}if(txt){p.textContent=txt;p.style.background=col||'#f59e0b';return;}if(window.__syncPending){p.textContent='● Connexion…';p.style.background='#f59e0b';}else{p.textContent='● Synchronisé ✓';p.style.background='#059669';}};
+window.addEventListener('offline',function(){window.__pill();});
+window.addEventListener('online',function(){window.__pill();if(window.__pushSync)window.__pushSync(true);});
+document.getElementById('syncPill').onclick=function(){if(window.__pushSync)window.__pushSync(true);};
+window.__pill();
+</script>
+  <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
