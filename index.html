@@ -130,3 +130,172 @@ window.addEventListener('online',function(){window.__pill();if(window.__pushSync
 document.getElementById('syncPill').onclick=function(){if(window.__pushSync)window.__pushSync(true);};
 window.__pill();
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
+  authDomain: "stock-8e896.firebaseapp.com",
+  projectId: "stock-8e896",
+  storageBucket: "stock-8e896.firebasestorage.app",
+  messagingSenderId: "564178126888",
+  appId: "1:564178126888:web:da11aae770b83095074d1d"
+};
+
+const ALLOWED_EMAIL = "TON_EMAIL@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const fs = getFirestore(app);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+try { await enableIndexedDbPersistence(fs); } catch(e) {}
+
+const ref = doc(fs, "historique", "main");
+let ready=false, applying=false, timer=null, lastRemote=0, authed=false;
+
+function showLogin(msg){
+  let ov = document.getElementById('authOverlay');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'authOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:#0b2e4f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:20px;text-align:center;font-family:Arial,sans-serif';
+    ov.innerHTML = '<h1 style="margin:0 0 8px">JOURNAL MACHINE</h1><p style="opacity:.8;margin:0 0 24px">Connexion requise</p><button id="googleBtn" style="background:#fff;color:#000;border:0;padding:12px 24px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer">🔐 Se connecter avec Google</button><p id="authMsg" style="opacity:.7;margin-top:20px;font-size:13px;max-width:400px">'+(msg||'')+'</p>';
+    document.body.appendChild(ov);
+    document.getElementById('googleBtn').onclick = () => signInWithPopup(auth, provider).catch(e=>{
+      document.getElementById('authMsg').textContent = "Erreur : " + e.message;
+    });
+  } else {
+    const m = document.getElementById('authMsg');
+    if(m) m.textContent = msg||'';
+  }
+}
+function hideLogin(){ let ov=document.getElementById('authOverlay'); if(ov) ov.remove(); }
+
+function ensureLogoutBtn(){
+  if(document.getElementById('logoutBtn')) return;
+  const target = document.querySelector('header .head > div:last-child');
+  if(!target) return;
+  const b = document.createElement('button');
+  b.id='logoutBtn'; b.className='ib'; b.title='Déconnexion';
+  b.style.cssText='font-size:14px;padding:2px 4px;margin-top:4px;margin-left:4px';
+  b.textContent='🚪';
+  b.onclick = () => { if(confirm('Se déconnecter ?')) signOut(auth); };
+  target.appendChild(b);
+}
+
+onAuthStateChanged(auth, async user => {
+  if(!user){ authed=false; ready=false; showLogin(); return; }
+  if(user.email && user.email.toLowerCase() !== ALLOWED_EMAIL.toLowerCase()){
+    showLogin('Compte non autorisé : ' + user.email);
+    await signOut(auth);
+    return;
+  }
+  authed=true; hideLogin(); ensureLogoutBtn(); await startSync();
+});
+
+function count(x){let n=0;if(x&&typeof x==='object')for(let k of Object.keys(x))if(Array.isArray(x[k]))n+=x[k].length;return n;}
+function recCount(x){return ['trav','gas','eau','bal','voy','escales'].reduce((n,k)=>n+((x&&Array.isArray(x[k]))?x[k].length:0),0);}
+
+function mergeData(local,remote){
+  let out=JSON.parse(JSON.stringify(remote||{}));
+  let tomb=new Set([...(local._tomb||[]),...(remote._tomb||[])]);
+  out._tomb=[...tomb].slice(-500);
+  for(let k of ['trav','gas','eau','bal','voy']){
+    let seen=new Map();
+    for(let x of [...(remote[k]||[]),...(local[k]||[])]){let j=JSON.stringify(x);if(!tomb.has(k+'|'+j))seen.set(j,x);}
+    out[k]=[...seen.values()];
+  }
+  {let seen=new Map();
+   for(let x of [...(remote.escales||[]),...(local.escales||[])]){
+     if(tomb.has('escales|'+JSON.stringify(x)))continue;
+     let key=(x.escale||'')+'|'+(x.debut||'');let old=seen.get(key);
+     if(!old||(!old.fin&&x.fin))seen.set(key,x);
+   }
+   out.escales=[...seen.values()];}
+  {let seen=new Map();
+   for(let m of [...(remote.mach||[]),...(local.mach||[])]){
+     let old=seen.get(m.n);
+     if(!old){seen.set(m.n,JSON.parse(JSON.stringify(m)));continue;}
+     let keep=(+m.horo||0)>(+old.horo||0)?JSON.parse(JSON.stringify(m)):old;
+     let taches=new Map();
+     for(let t of [...(old.taches||[]),...(m.taches||[])]){
+       let ot=taches.get(t.n);
+       if(!ot||(+t.dern||0)>(+ot.dern||0))taches.set(t.n,t);
+     }
+     keep.taches=[...taches.values()];
+     let histo=new Map();
+     for(let h of [...(old.histo||[]),...(m.histo||[])])histo.set(JSON.stringify(h),h);
+     keep.histo=[...histo.values()];
+     seen.set(m.n,keep);
+   }
+   out.mach=[...seen.values()];}
+  for(let k of Object.keys(local))if(!(k in out))out[k]=local[k];
+  if(local.aeTasks1)out.aeTasks1=1;
+  if(local.mp3606)out.mp3606=1;
+  return out;
+}
+
+function applyRemote(r){
+  if(recCount(r.data)===0&&recCount(D)>0){window.__syncTs=Date.now();window.__syncPending=true;lastRemote=r.updatedAt||0;setTimeout(()=>push(),0);return;}
+  applying=true;
+  try{
+    let nd=r.data||{};
+    for(let k of Object.keys(def)){if(!Array.isArray(nd[k]))nd[k]=JSON.parse(JSON.stringify(def[k]));}
+    for(let k of ['gas','eau','bal','trav'])(nd[k]||[]).forEach(x=>{if(x.lieu!==undefined&&x.escale===undefined)x.escale=x.lieu;delete x.lieu;});
+    D=nd;
+    try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
+    if(r.ship){SETTINGS.ship=r.ship;try{localStorage.setItem('baltic_settings',JSON.stringify(SETTINGS));}catch(e){}applySettings();}
+    window.__syncTs=r.updatedAt||Date.now();lastRemote=window.__syncTs;window.__syncPending=false;
+    try{localStorage.setItem('baltic_pending','0');localStorage.setItem('baltic_updatedAt',String(window.__syncTs));}catch(e){}
+    render();
+  }catch(e){console.error(e);}
+  applying=false;window.__pill();
+}
+
+async function push(){
+  if(!ready||applying||!authed)return;
+  window.__pill();
+  try{
+    const snap=await getDoc(ref);
+    if(snap.exists()&&snap.data()&&snap.data().data&&(snap.data().updatedAt||0)>lastRemote){
+      let merged=mergeData(D,snap.data().data);
+      if(JSON.stringify(merged)!==JSON.stringify(D)){D=merged;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();}
+    }
+    let ts=Math.max(Date.now(),window.__syncTs||0);window.__syncTs=ts;
+    await setDoc(ref,{data:JSON.parse(JSON.stringify(D)),ship:SETTINGS.ship||'',updatedAt:ts});
+    lastRemote=ts;window.__syncPending=false;
+    try{localStorage.setItem('baltic_pending','0');}catch(e){}
+    window.__pill();
+  }catch(e){console.error(e);window.__pill('● Erreur synchro','#dc2626');}
+}
+window.__pushSync=function(now){if(!ready||!authed){window.__pill();return;}clearTimeout(timer);timer=setTimeout(push,now?0:700);};
+
+async function startSync(){
+  if(ready) return;
+  try{
+    const snap=await getDoc(ref);
+    ready=true;
+    if(!snap.exists()||!snap.data()||!snap.data().data){
+      window.__syncPending=true;if(!window.__syncTs)window.__syncTs=Date.now();
+      await push();
+    }else{
+      const r=snap.data();lastRemote=r.updatedAt||0;
+      if(window.__syncPending){D=mergeData(D,r.data);try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}render();await push();}
+      else if(!window.__syncTs&&count(D)>count(r.data)){window.__syncTs=Date.now();window.__syncPending=true;await push();}
+      else{applyRemote(r);}
+    }
+    onSnapshot(ref,s=>{
+      if(!s.exists()||applying)return;
+      const r=s.data();if(!r||!r.data)return;
+      if((r.updatedAt||0)<=lastRemote)return;
+      if(window.__syncPending){window.__pushSync(true);return;}
+      applyRemote(r);
+    },e=>{console.error(e);window.__pill('● Erreur synchro','#dc2626');});
+    window.__pill();
+  }catch(e){console.error(e);ready=true;window.__pill(navigator.onLine?'● Erreur synchro':null,'#dc2626');}
+}
+</script>
+</body></html>
